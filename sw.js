@@ -1,12 +1,12 @@
 const base=self.registration.scope
-const cacheName='trip-v2-'+base
+const cacheName='trip-v3-'+base
 const assets=['index.html','manifest.json','icon-192.png','icon-512.png'].map(p=>new URL(p,base).href)
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
  await cache.addAll(assets.map(p=>new Request(p,{cache:'reload'})))
  await self.skipWaiting()
 })()))
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
+self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.delete('trip-v2-'+base)])))
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return
  const url=new URL(e.request.url)
@@ -25,3 +25,4 @@ self.addEventListener('fetch',e=>{
   }catch{return saved||Response.error()}finally{clearTimeout(timer)}
  })())
 })
+
